@@ -16,6 +16,7 @@
 import OpenAI from 'openai';
 import { fence, INJECTION_GUARD, clampText } from '@/lib/prompt-safety';
 import { ceilingForMembers, type ClusterItem, type Mechanism } from './mechanism-cluster';
+import { recordUsage, usageFromOpenAI, type UsageLedger } from '@/lib/ai/pricing';
 
 let _openai: OpenAI | null = null;
 function getOpenAI(): OpenAI {
@@ -86,6 +87,8 @@ export async function judgeMechanisms(
   breaksIf: string | null,
   findings: JudgeableFinding[],
   model: string = MECHANISM_MODEL,
+  /** Where this call's tokens and cost are recorded, when the caller keeps a ledger. */
+  ledger?: UsageLedger,
 ): Promise<JudgedMechanism[]> {
   if (findings.length === 0) return [];
   if (findings.length === 1) {
@@ -119,6 +122,7 @@ export async function judgeMechanisms(
         { role: 'user', content: userPrompt },
       ],
     });
+    if (ledger) recordUsage(ledger, model, usageFromOpenAI(res.usage));
     parsed = JSON.parse(res.choices[0]?.message?.content ?? '{}');
   } catch {
     return [];

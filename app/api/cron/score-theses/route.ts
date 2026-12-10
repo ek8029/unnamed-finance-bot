@@ -5,7 +5,7 @@ import { sendBreachAlerts } from '@/lib/thesis-breach';
 import { generateThesisActions } from '@/lib/thesis-actions';
 import { generateInvestigations } from '@/lib/thesis-investigation';
 import { generateCrossThesisRisks } from '@/lib/cross-thesis-risk';
-import { rejudgeStaleMechanisms } from '@/lib/content/judge-runner';
+import { rejudgeStaleMechanisms, isMechanismRejudgeRun } from '@/lib/content/judge-runner';
 import { entitledToMonitoring } from '@/lib/thesis-entitlement';
 import { describeLedger } from '@/lib/ai/pricing';
 
@@ -82,14 +82,18 @@ export async function GET(request: Request) {
       result.log.push(`[agentic] generation skipped: ${err instanceof Error ? err.message : 'unknown'}`);
     }
 
-    // Re-judge mechanism groupings whose evidence changed this run (cache-keyed
-    // by finding-set hash, so quiet days cost zero calls). Capped per run —
-    // anything past the cap is picked up tomorrow. Fail-isolated like the rest.
+    // Re-judge mechanism groupings whose evidence changed (cache-keyed by
+    // finding-set hash, so quiet days cost zero calls). gpt-4o, capped at 8 per
+    // run, and only on the last scheduled run of the day or a manual one-ticker
+    // run: every hourly run used to spend the full cap. Fail-isolated like the rest.
     let mechanismsJudged = 0;
-    try {
+    if (!ticker && !isMechanismRejudgeRun(new Date())) {
+      result.log.push('[mechanisms] skipped: re-judged once a day, on the last run');
+    } else try {
       const rj = await rejudgeStaleMechanisms(serviceClient, {
         cap: 8,
         tickers: ticker ? [ticker] : undefined,
+        ledger: result.usage,
       });
       mechanismsJudged = rj.judged;
       result.log.push(`[mechanisms] judged ${rj.judged}, fresh ${rj.skippedFresh}, checked ${rj.pillarsChecked}`);

@@ -10,6 +10,21 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { getScoringThesisData } from './scoring-thesis';
 import { judgeMechanisms, MECHANISM_MODEL } from './mechanism-judge';
 import { evidenceHash, readMechanismCache, writeMechanismCache, scopeKey } from './mechanism-cache';
+import type { UsageLedger } from '@/lib/ai/pricing';
+
+/**
+ * The hourly score-theses cron runs 13:00-21:00 UTC on weekdays (vercel.json).
+ * Re-judging on every one of those runs hit the cap of 8 gpt-4o calls each time,
+ * about 72 calls a weekday and the largest OpenAI line item (2026-12-10 audit),
+ * because new evidence changes a pillar's hash nearly every hour. Groupings are
+ * read by the content pipeline, which runs once a day after the close, so one
+ * pass on the last run of the day loses nothing it uses.
+ */
+export const MECHANISM_REJUDGE_UTC_HOUR = 21;
+
+export function isMechanismRejudgeRun(now: Date): boolean {
+  return now.getUTCHours() >= MECHANISM_REJUDGE_UTC_HOUR;
+}
 
 export interface RejudgeResult {
   tickers: number;
@@ -21,7 +36,7 @@ export interface RejudgeResult {
 
 export async function rejudgeStaleMechanisms(
   db: SupabaseClient,
-  opts: { cap?: number; tickers?: string[] } = {},
+  opts: { cap?: number; tickers?: string[]; ledger?: UsageLedger } = {},
 ): Promise<RejudgeResult> {
   const cap = opts.cap ?? 8;
   const result: RejudgeResult = { tickers: 0, pillarsChecked: 0, judged: 0, skippedFresh: 0, errors: [] };
@@ -53,6 +68,8 @@ export async function rejudgeStaleMechanisms(
           p.claim,
           p.breaksIf,
           p.catches.map((c) => ({ id: c.id, title: c.title, excerpt: c.excerpt, dateISO: c.dateISO })),
+          MECHANISM_MODEL,
+          opts.ledger,
         );
         const ok = await writeMechanismCache(db, key, hash, judged, MECHANISM_MODEL);
         if (!ok) result.errors.push(`${ticker}: cache write failed (migration 058?)`);
