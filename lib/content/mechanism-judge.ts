@@ -23,7 +23,7 @@ function getOpenAI(): OpenAI {
   return (_openai ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY }));
 }
 
-export const MECHANISM_MODEL = 'gpt-4o';
+export const MECHANISM_MODEL = 'gpt-4o-mini';
 
 /** Excerpts are long and repetitive; the mechanism is legible well before this. */
 const PER_FINDING_CHARS = 320;

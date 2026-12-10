@@ -30,7 +30,7 @@ const DATA_SOURCES = ['finazon.io', 'sec-edgar', 'nasdaq-rss', 'yahoo-finance-rs
  * YMYL finance content must not be hours stale.
  *
  * Tightened from the previous (30min market / 24h off-hours) values to:
- *   - Market hours:  15 min — catches intraday news + price moves
+ *   - Market hours:  4 hr (was 15 min; cut 2026-12-10 for OpenAI cost)
  *   - Off-hours:     4 hr   — catches earnings releases, after-hours moves,
  *                            8-K filings, pre-market activity
  *
@@ -40,7 +40,7 @@ const DATA_SOURCES = ['finazon.io', 'sec-edgar', 'nasdaq-rss', 'yahoo-finance-rs
  *
  * Long-tail tickers refresh on the first visit after the TTL expires —
  * the visitor pays a ~5-15 second wait while Finnhub + OpenAI run, then
- * subsequent visitors get the cached result for the next 15min/4h.
+ * subsequent visitors get the cached result for the next 4h.
  */
 function getCacheTtlMs(): number {
   const now = new Date();
@@ -57,7 +57,7 @@ function getCacheTtlMs(): number {
   const isMarketHours = isWeekday && minutesSinceMidnight >= marketOpen && minutesSinceMidnight < marketClose;
 
   return isMarketHours
-    ? 15 * 60 * 1000        // 15 min during market hours
+    ? 4 * 60 * 60 * 1000    // 4 hr during market hours too: 15 min regenerated the same ticker ~26 times a day (OpenAI cost)
     : 4 * 60 * 60 * 1000;   // 4 hr off-hours
 }
 

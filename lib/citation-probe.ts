@@ -85,7 +85,7 @@ export async function runCitationProbe(opts: { date: string; model?: string }): 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('Missing OPENAI_API_KEY');
   const openai = new OpenAI({ apiKey });
-  const model = opts.model ?? process.env.PROBE_MODEL ?? 'gpt-4o';
+  const model = opts.model ?? process.env.PROBE_MODEL ?? 'gpt-4o-mini';
   const rows: ProbeRow[] = [];
   for (const q of PROBE_QUERIES) rows.push(await probeOne(openai, model, q));
   const hits = rows.filter((r) => r.appeared).length;

@@ -7,7 +7,7 @@ import OpenAI from 'openai';
 import type { ContentEvent, GeneratedContent } from './types';
 import { fence, INJECTION_GUARD } from '@/lib/prompt-safety';
 
-const GENERATE_MODEL = 'gpt-4o';
+const GENERATE_MODEL = 'gpt-4o-mini';
 
 const DISCLAIMER = 'Not investment advice. Helm surfaces the evidence; you decide.';
 

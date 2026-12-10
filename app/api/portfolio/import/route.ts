@@ -30,7 +30,7 @@ import {
 
 export const maxDuration = 60;
 
-const VISION_MODEL = 'gpt-4o';
+const VISION_MODEL = 'gpt-4o-mini';
 
 /** Bounds the vision spend per account. Signed-in only, so per-user is enough. */
 const hasUpstash = !!process.env.UPSTASH_REDIS_REST_URL && !!process.env.UPSTASH_REDIS_REST_TOKEN;

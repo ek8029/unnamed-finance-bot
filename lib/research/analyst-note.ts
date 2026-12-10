@@ -210,7 +210,7 @@ export async function composeWeeklyNote(
     }
 
     const completion = await getClient().chat.completions.create({
-      model: 'gpt-4o',
+      model: 'gpt-4o-mini',
       messages,
       temperature: 0.6,
       max_tokens: 1600,

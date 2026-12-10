@@ -10,7 +10,7 @@ import type OpenAI from 'openai';
 import { fence, INJECTION_GUARD } from '@/lib/prompt-safety';
 import { recordUsage, usageFromOpenAI, type UsageLedger } from '@/lib/ai/pricing';
 
-export const ESCALATION_MODEL = 'gpt-4o';
+export const ESCALATION_MODEL = 'gpt-4o-mini';
 /** Hard per-run cap: escalation exists to sharpen the few rows that matter. */
 export const ESCALATION_CAP = 20;
 

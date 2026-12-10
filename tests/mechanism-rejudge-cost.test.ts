@@ -35,12 +35,12 @@ describe('judgeMechanisms ledger', () => {
     { id: 'b', title: 'Margins up again', excerpt: 'Gross margin rose again.', dateISO: '2026-12-02' },
   ];
 
-  it('records the call tokens and gpt-4o price when a ledger is passed', async () => {
+  it('records the call tokens and model price when a ledger is passed', async () => {
     const ledger = emptyLedger();
     await judgeMechanisms('Pillar', null, findings, MECHANISM_MODEL, ledger);
     expect(create).toHaveBeenCalledTimes(1);
-    expect(ledger.byModel['gpt-4o']?.calls).toBe(1);
-    expect(ledger.costUsd).toBeCloseTo(costUsd('gpt-4o', { input: 4000, output: 1000, cacheRead: 0, cacheWrite: 0 }), 6);
+    expect(ledger.byModel[MECHANISM_MODEL]?.calls).toBe(1);
+    expect(ledger.costUsd).toBeCloseTo(costUsd(MECHANISM_MODEL, { input: 4000, output: 1000, cacheRead: 0, cacheWrite: 0 }), 6);
   });
 
   it('still works with no ledger (the scripts call it that way)', async () => {

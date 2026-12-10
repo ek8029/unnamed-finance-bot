@@ -9,7 +9,7 @@ import OpenAI from 'openai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fence, INJECTION_GUARD } from '@/lib/prompt-safety';
 
-export const SYNTHESIS_MODEL = 'gpt-4o';
+export const SYNTHESIS_MODEL = 'gpt-4o-mini';
 
 // Bump when the synthesis prompt changes so cached clusters recompute (the cache
 // is keyed by the pillar-set hash, which is otherwise stable across prompt edits).
